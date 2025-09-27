@@ -1,0 +1,65 @@
+<!--
+Jinja2 Template Blocks
+ block head  ...  endblock  → lets this template inject content into a “base.html” file’s <head> section.
+ block body  ...  endblock  → injects content into the <body> section of base.html.
+→ This means you’re using template inheritance in Flask (common pattern: index.html extends base.html).
+-->
+
+{% extends 'base.html' %}
+
+{% block head %}
+    <title>Web App</title>
+{% endblock %}
+
+{% block body %}
+<div class="content">
+    <h1>Web App</h1>
+
+    {% if tasks|length < 1 %}
+    <h3>There are no tasks... Create one here!</h3>
+    {% else %} <!-- otherwise i will populate with the data collected from the DB -->
+    <table>
+        <tr>
+            <th>Task</th>
+            <th>Added</th>
+            <th>Actions</th>
+        </tr>
+        {% for task in tasks %}
+
+        <tr>
+            <td>{{task.content}}</td>
+            <td>{{task.created.strftime("%Y-%m-%d")}}</td>
+            <td> <!--with each item in the to do list i will create 2 options: 1. update/edit, or delete. we'll make 2 buttons for each row in our to do list -->
+                <a href="{{ url_for('delete_task', id=task.id) }}">Delete</a>
+
+                <br />
+                <a href="/edit/{{task.id}}">Edit</a> <!-- this routes to your page -->
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <form action="/" method="POST"> <!-- This will determine what our form does. Use POST to add our data. -->
+        <input type="text" name="content" id="content" />
+        <input type="submit" value="Add Task" id="btn_add" />
+    </form>
+</div>
+{% endblock %}
+
+
+<!--
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <title>My App</title>
+</head>
+<body>
+    <h1>Welcome to my App</h1>
+    <p>Sample paragraph</p>
+</body>
+</html>
+-->
